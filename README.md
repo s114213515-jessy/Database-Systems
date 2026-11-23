@@ -11,6 +11,8 @@
 - [W09：可預約時段、查詢與限時保留作業](./W09_APPOINTMENT_RESERVATION.md)
 - [每週學習心得（Learning Log）](./LEARNING_LOG.md)（W9 心得目前是草稿，請依實際操作補完）
 - [W10：錯誤處理、Logging 與 Middleware](./W10_ERROR_HANDLING_LOGGING.md)
+- [W11 作業：用 Docker 啟動 FastAPI 專案](./W11_DOCKER_ASSIGNMENT.md)
+- [W12 作業：整合、測試與展示期末專題](./W12_FINAL_PROJECT_ASSIGNMENT.md)
 
 ## 使用技術
 
