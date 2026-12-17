@@ -46,7 +46,29 @@
 - 課綱 W09 提醒「不要只相信 AI 說 VIEW 比較快」，要用 `EXPLAIN` 實際量測。
 <!-- 【請補充】自己發現 AI 給錯答案或錯程式的例子 -->
 
-## 4. 我遇到的問題與解法（2026-12-05 重新操作）
+## 4. 課綱指定問題
+
+> W09 和 W10 的程式我還沒實作完成，以下先依課綱內容和專案裡已有的 SQL 回答觀念；做完後要用自己的實測結果修改。<!-- 【請用自己的話改寫】 -->
+
+### W09 §10
+
+1. **AI 產生的 SQL 如何避免 SQL Injection？** 一律用 Parameterized Query（psycopg 的 `%s` 參數），不把使用者輸入用字串拼進 SQL。專案的 repository 傳 ID 就是用參數。AI 產生的 SQL 我要檢查有沒有 f-string 拼接。
+2. **為何 VIEW 不一定比直接查 TABLE 快？** VIEW 只是存起來的查詢，執行時還是會展開成原本的 JOIN，不會自動變快；真正影響速度的是 index 和執行計畫，要用 `EXPLAIN (ANALYZE, BUFFERS)` 量測。
+3. **哪些邏輯放 VIEW、哪些放 FastAPI？** 固定、重複使用的 JOIN 放 VIEW（例如 `vd_subclass`）；參數驗證、身分驗證、動態篩選條件和 JSON 回應放 FastAPI。
+4. **100 萬筆時 OFFSET 分頁的問題？** OFFSET 越大，資料庫要先掃過並丟掉越多筆，後面的頁數會越來越慢；資料有新增或刪除時頁面內容也會位移。可以改用 Cursor（以上一頁最後一筆的排序值往下查）。
+5. **本週自己發現、修正或驗證了哪些 AI 程式問題？** <!-- 【請補充】 -->
+
+### W10 §13
+
+1. **Middleware 與 Exception Handler 的差異？** Middleware 包住每一個 request，負責追蹤（Request ID、計時、記錄）；Exception Handler 只在發生錯誤時接手，負責回傳一致的錯誤格式。
+2. **為何需要 Request ID 與 Session ID？** Request ID 追單一次請求；Session ID 把同一個使用者的多次請求串起來。專案的 `api_logs.session_id` 連到 `api_sessions`，`request_id` 另外建 index。
+3. **`async def` 與 BackgroundTasks 的差異？** `async def` 讓函式在等待 I/O 時不卡住伺服器，但仍在回應前執行完；BackgroundTasks 在回應送出之後才執行。
+4. **BackgroundTasks 保證 log 一定寫入嗎？** 不保證。伺服器重啟或資料庫寫入失敗時 log 可能遺失；重要的稽核紀錄需要可靠的佇列、重試和告警。
+5. **為何不記錄 JWT、Cookie、Password？** log 通常有較多人能讀，記下這些等於把登入憑證外洩，別人可以拿來冒用身分。
+6. **PostgreSQL 暫時無法連線時？** 需要資料庫的 API 會失敗，應回傳統一格式的 500/503 而不是暴露錯誤細節；背景 logging 寫入失敗不應讓已完成的回應失敗，但那筆 log 會遺失。目前專案資料庫斷線時只回一般的 500。
+7. **AI 產生的 Logging 程式碼有哪些資安問題？** <!-- 【請補充】實際檢查結果；可對照 OWASP：敏感資料外洩、Log Injection、Session Hijacking、log 存取權限 -->
+
+## 5. 我遇到的問題與解法（2026-12-05 重新操作）
 
 | 週次 | 卡住的地方 | 原因 | 怎麼解決 | 我學到的 |
 |---|---|---|---|---|
@@ -63,7 +85,7 @@
 
 <!-- 【請補充】W4–W11 自己卡住的地方 -->
 
-## 5. 心得與反思
+## 6. 心得與反思
 
 這學期我最大的收穫是：AI 能幫我很快寫出可以執行的程式，但「程式能跑」不等於「我懂」。為了 Demo 從 W1 重新自己操作時，我才發現很多卡住的地方不是程式碼，而是環境：資料夾位置、PATH、權限、直譯器。這些 AI 一開始看不到，要我截圖、說清楚我在哪裡，它才給得出對的答案。
 
